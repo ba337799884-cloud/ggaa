@@ -45,3 +45,10 @@ This repository contains runtime/client code and a local launcher. It does not i
 ## Visual reference target
 
 The linked walkthrough description highlights open-world exploration on foot and in vehicles, with a 4K/60 FPS target in the video metadata. See [reference walkthrough](https://mastersingaming.com/2026/06/12/gta-5-gameplay-walkthrough-full-game-4k-60fps-no-commentary/). This is a visual target, not a performance guarantee; no scene-by-scene video comparison was completed. Use the advisor to pick a device-appropriate profile.
+
+
+## Strada: Open Roads
+
+The `/open-world/` page is an original browser-based 3D free-roam driving game. It creates a procedural map with a central city, highways, forest and hill regions, coastal roads, selectable original cars, ambient traffic and discoverable event locations. It uses Three.js from a pinned CDN release and does not include Forza game code, game files, or Forza assets. The driving feel is inspired by open-world racing and by the general vehicle-simulation ideas in the MIT-licensed [Strada project](https://github.com/Leonxlnx/Strada); this is a separate implementation, not a direct port.
+
+Open the game at `/open-world/` after deploying the site. Controls: W/Up to accelerate, S/Down to brake or reverse, A/D or Left/Right to steer, Space for handbrake, C to change camera, R to recover, and 1–3 to select a car. Standard gamepads are supported.
