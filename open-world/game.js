@@ -10,8 +10,8 @@ const rand = (()=>{let s=7919;return()=>{s=(s*16807)%2147483647;return(s-1)/2147
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9bb8c3);
-scene.fog = new THREE.Fog(0x9bb8c3, 500, 2400);
-const camera = new THREE.PerspectiveCamera(63, innerWidth/innerHeight, .1, 4200);
+scene.fog = new THREE.Fog(0x9bb8c3, 1200, 9800);
+const camera = new THREE.PerspectiveCamera(63, innerWidth/innerHeight, .1, 13500);
 const renderer = new THREE.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));
 renderer.setSize(innerWidth,innerHeight);
@@ -25,13 +25,23 @@ sun.position.set(-420,720,330);
 scene.add(sun);
 
 function terrainHeight(x,z){
-  const distance = Math.hypot(x,z);
-  const hills = 10 + 12*Math.sin(x*.00135)*Math.cos(z*.0011) + 8*Math.sin((x+z)*.00062) + 5*Math.cos(z*.0021);
-  const mountain = 24*smooth(650,1550,Math.max(0,z+700))*Math.max(0,Math.sin((x+900)*.0011));
-  return mix(hills+mountain,10,1-smooth(260,740,distance));
+  const distance=Math.hypot(x,z);
+  const rolling=
+    11*Math.sin(x*.00072)*Math.cos(z*.00091)+
+    7*Math.sin((x+z)*.00126)+
+    5*Math.cos((x-z)*.00183)+
+    3*Math.sin(z*.0026+x*.0011);
+  const alpine=smooth(900,5200,-z)*
+    (18+50*Math.pow(.5+.5*Math.sin(x*.00108+Math.sin(z*.0007)*1.8),2));
+  const ridge=smooth(2300,5600,-z)*
+    (13+19*Math.max(0,Math.sin((x+z*.31)*.00135)));
+  const southernLowland=5*smooth(3000,5900,z);
+  const natural=14+rolling+alpine+ridge-southernLowland;
+  const cityBlend=1-smooth(480,1750,distance);
+  return mix(natural,14+rolling*.08,cityBlend);
 }
 function makeTerrain(){
-  const size=3600,segments=150;
+  const size=12000,segments=300;
   const geo=new THREE.PlaneGeometry(size,size,segments,segments);
   const p=geo.attributes.position, colors=[];
   for(let i=0;i<p.count;i++){
@@ -53,23 +63,26 @@ function makeTerrain(){
   mesh.position.y=0;
   scene.add(mesh);
 
-  const water=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:0x397e91,roughness:.32,metalness:.12}));
-  water.rotation.x=-Math.PI/2;water.position.y=-7;scene.add(water);
+  const water=new THREE.Mesh(new THREE.PlaneGeometry(18000,18000),new THREE.MeshStandardMaterial({color:0x397e91,roughness:.32,metalness:.12}));
+  water.rotation.x=-Math.PI/2;water.position.y=2.5;scene.add(water);
 }
 makeTerrain();
 
 const roadDefs=[
-  [[-1660,0],[-1120,0],[-580,-28],[0,0],[560,24],[1110,0],[1660,0]],
-  [[0,-1660],[0,-1120],[28,-560],[0,0],[-26,560],[0,1120],[0,1660]],
-  [[-1380,-950],[-990,-790],[-610,-820],[-270,-680],[70,-735],[470,-650],[900,-480],[1370,-300]],
-  [[-1360,850],[-900,780],[-450,930],[0,790],[430,870],[910,760],[1360,900]],
-  [[-980,-1380],[-850,-800],[-920,-250],[-820,300],[-690,850],[-620,1380]],
-  [[980,-1380],[890,-800],[1030,-230],[910,330],[1040,850],[1130,1380]]
+  [[-5200,-2600],[-4300,-4300],[-2100,-5300],[100,-5550],[2600,-5000],[4800,-3300],[5550,-500],[5100,2500],[3300,4700],[500,5450],[-2400,5000],[-4700,3300],[-5550,300],[-5200,-2600]],
+  [[-5800,800],[-4400,550],[-2900,650],[-1500,250],[0,0],[1500,-200],[3000,-550],[4400,-300],[5900,-1000]],
+  [[0,-5800],[250,-4200],[-200,-2500],[0,-800],[0,0],[650,1900],[1200,3600],[2300,5200]],
+  [[-4400,-1600],[-3800,-2600],[-3000,-3400],[-1800,-3900],[-400,-3600],[1000,-4000],[2400,-4600],[3800,-3900],[4700,-3100]],
+  [[-4600,2500],[-3400,3200],[-2000,3850],[-500,4100],[1000,3900],[2500,4300],[3900,3900],[5000,3000]],
+  [[500,1000],[1800,1200],[2900,800],[3900,300],[4900,-400],[5750,-1000]],
+  [[-500,0],[-1600,-500],[-2800,-900],[-4100,-700],[-5300,300],[-4900,1600],[-4100,2500]],
+  [[-1800,-1300],[-900,-1800],[600,-1750],[1800,-1000],[1900,300],[1000,1500],[-500,1600],[-1700,800],[-1800,-1300]],
+  [[-1800,-3500],[-1000,-4700],[300,-5200],[1500,-4800],[2400,-4100]]
 ];
 const roads=[];
 function createRoad(points,width){
   const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],terrainHeight(v[0],v[1])+.12,v[1])),false,'centripetal');
-  const samples=280,verts=[],indices=[],center=[];
+  const samples=Math.max(280,Math.ceil(curve.getLength()/18)),verts=[],indices=[],center=[];
   for(let i=0;i<=samples;i++){
     const t=i/samples,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
     const side=new THREE.Vector3(tan.z,0,-tan.x).normalize();
@@ -85,9 +98,12 @@ function createRoad(points,width){
   const road=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0x343a3c,roughness:.96,side:THREE.DoubleSide}));
   scene.add(road);
 
+  const segmentLength=curve.getLength()/samples;
+  const dashEvery=Math.max(1,Math.round(18/segmentLength));
+  const dashLength=Math.max(1,Math.round(6/segmentLength));
   const dashPoints=[];
-  for(let i=0;i<samples;i+=10){
-    const a=center[i],b=center[Math.min(i+4,samples)];
+  for(let i=0;i<samples;i+=dashEvery){
+    const a=center[i],b=center[Math.min(i+dashLength,samples)];
     dashPoints.push(a.x,a.y+.035,a.z,b.x,b.y+.035,b.z);
   }
   const dashGeo=new THREE.BufferGeometry();
@@ -109,8 +125,7 @@ function createRoad(points,width){
   scene.add(new THREE.LineSegments(edgeGeo,new THREE.LineBasicMaterial({color:0xaeb6ad,transparent:true,opacity:.58})));
   roads.push({curve,points:center,width});
 }
-roadDefs.forEach(p=>createRoad(p,14));
-
+roadDefs.forEach((p,i)=>createRoad(p,i===0?19:i===1||i===2?16:13));
 function distanceToRoad(x,z){
   let best=1e9;
   for(const road of roads){
@@ -125,66 +140,114 @@ function distanceToRoad(x,z){
   return best;
 }
 
+
 function makeCity(){
   const geo=new THREE.BoxGeometry(1,1,1);
   const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.88});
-  const mesh=new THREE.InstancedMesh(geo,material,180);
+  const mesh=new THREE.InstancedMesh(geo,material,360);
   const dummy=new THREE.Object3D();
   let count=0;
-  for(let i=0;i<1800&&count<180;i++){
-    const x=(rand()-.5)*650,z=(rand()-.5)*650;
-    if(Math.abs(x)<37||Math.abs(z)<37||distanceToRoad(x,z)<26)continue;
-    const w=13+rand()*22,d=13+rand()*24,h=12+Math.pow(rand(),1.7)*65;
+  for(let i=0;i<5200&&count<360;i++){
+    const x=(rand()-.5)*1050,z=(rand()-.5)*1050;
+    if(Math.abs(x)<43||Math.abs(z)<43||distanceToRoad(x,z)<29)continue;
+    const w=13+rand()*25,d=13+rand()*26,h=13+Math.pow(rand(),1.55)*78;
     dummy.position.set(x,terrainHeight(x,z)+h*.5,z);
     dummy.rotation.y=(rand()-.5)*.14;
     dummy.scale.set(w,h,d);dummy.updateMatrix();
     mesh.setMatrixAt(count,dummy.matrix);
-    const col=new THREE.Color().setHSL(.52+rand()*.07,.09,.27+rand()*.2);
+    const col=new THREE.Color().setHSL(.52+rand()*.07,.09,.25+rand()*.22);
     mesh.setColorAt(count,col);count++;
   }
   mesh.count=count;scene.add(mesh);
 }
 
+function makeTowns(){
+  const districts=[
+    {name:'PORT AZURE',x:-4200,z:2900,hue:.52},
+    {name:'PINE RIDGE',x:-3000,z:-3650,hue:.30},
+    {name:'EASTVALE',x:4150,z:-1800,hue:.10},
+    {name:'SOL COAST',x:3000,z:4050,hue:.075},
+    {name:'REDROCK',x:-4700,z:-650,hue:.035}
+  ];
+  const geo=new THREE.BoxGeometry(1,1,1);
+  const material=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9});
+  const dummy=new THREE.Object3D();
+  for(const district of districts){
+    const buildings=new THREE.InstancedMesh(geo,material,86);
+    let count=0;
+    for(let i=0;i<1700&&count<86;i++){
+      const x=district.x+(rand()-.5)*1000;
+      const z=district.z+(rand()-.5)*850;
+      if(distanceToRoad(x,z)<38)continue;
+      const w=12+rand()*24,d=12+rand()*26,h=9+Math.pow(rand(),1.5)*42;
+      dummy.position.set(x,terrainHeight(x,z)+h*.5,z);
+      dummy.rotation.y=(rand()-.5)*.2;
+      dummy.scale.set(w,h,d);dummy.updateMatrix();
+      buildings.setMatrixAt(count,dummy.matrix);
+      buildings.setColorAt(count,new THREE.Color().setHSL(district.hue+rand()*.045,.13,.26+rand()*.25));
+      count++;
+    }
+    buildings.count=count;
+    scene.add(buildings);
+  }
+}
+
 function makeForest(){
+  const treeCount=4700;
   const trunkGeo=new THREE.CylinderGeometry(.35,.62,4.4,6);
   const leafGeo=new THREE.ConeGeometry(3.6,10,7);
-  const trunk=new THREE.InstancedMesh(trunkGeo,new THREE.MeshStandardMaterial({color:0x69533c}),1050);
-  const leaves=new THREE.InstancedMesh(leafGeo,new THREE.MeshStandardMaterial({color:0x426b45,roughness:1}),1050);
+  const trunk=new THREE.InstancedMesh(trunkGeo,new THREE.MeshStandardMaterial({color:0x69533c}),treeCount);
+  const leaves=new THREE.InstancedMesh(leafGeo,new THREE.MeshStandardMaterial({color:0x426b45,roughness:1}),treeCount);
   const d1=new THREE.Object3D(),d2=new THREE.Object3D();
+  const townCenters=[[-4200,2900],[-3000,-3650],[4150,-1800],[3000,4050],[-4700,-650]];
   let count=0;
-  for(let i=0;i<1050;i++){
-    const x=(rand()-.5)*3150,z=(rand()-.5)*3150;
-    if(Math.hypot(x,z)<470||distanceToRoad(x,z)<26)continue;
+  for(let i=0;i<9000&&count<treeCount;i++){
+    const x=(rand()-.5)*11400,z=(rand()-.5)*11400;
+    if(Math.hypot(x,z)<760||distanceToRoad(x,z)<31)continue;
+    if(townCenters.some(([tx,tz])=>Math.hypot(x-tx,z-tz)<680))continue;
     const scale=.65+rand()*.85,h=terrainHeight(x,z);
     d1.position.set(x,h+2*scale,z);d1.scale.setScalar(scale);d1.rotation.y=rand()*6.28;d1.updateMatrix();
     d2.position.set(x,h+8.1*scale,z);d2.scale.setScalar(scale);d2.rotation.y=rand()*6.28;d2.updateMatrix();
     trunk.setMatrixAt(count,d1.matrix);leaves.setMatrixAt(count,d2.matrix);
-    leaves.setColorAt(count,new THREE.Color().setHSL(.29+rand()*.1,.28,.25+rand()*.16));
+    leaves.setColorAt(count,new THREE.Color().setHSL(.27+rand()*.12,.3,.22+rand()*.18));
     count++;
   }
   trunk.count=count;leaves.count=count;scene.add(trunk,leaves);
 }
 
+
 function makeDetails(){
-  makeCity();makeForest();
+  makeCity();makeTowns();makeForest();
   const eventData=[
-    {x:-1120,z:0,name:'COAST SPEED ZONE',detail:'Set your highest speed on the highway.',type:'speed'},
-    {x:0,z:-1030,name:'HIGHLAND SPRINT',detail:'Cover as much distance as you can.',type:'sprint'},
-    {x:1080,z:800,name:'DRIFT PARK',detail:'Build points with smooth controlled slides.',type:'drift'}
+    {x:4600,z:-280,name:'COAST SPEED ZONE',detail:'Set your highest speed on the long eastern highway.',type:'speed'},
+    {x:-900,z:-4050,name:'ALPINE SPRINT',detail:'Race across the mountain pass.',type:'sprint'},
+    {x:3250,z:3900,name:'SOL COAST DRIFT',detail:'Build points through controlled slides.',type:'drift'},
+    {x:-4300,z:2700,name:'PORT AZURE SPRINT',detail:'Explore the harbour roads.',type:'sprint'},
+    {x:3850,z:-1850,name:'EASTVALE SPEED ZONE',detail:'Find the fastest line through Eastvale.',type:'speed'},
+    {x:-4650,z:-520,name:'REDROCK DRIFT',detail:'Test the grip on the red hills road.',type:'drift'}
   ];
-  const ringGeo=new THREE.TorusGeometry(7,.55,8,28);
+  const ringGeo=new THREE.TorusGeometry(8,.62,8,28);
   eventData.forEach((e,i)=>{
     const group=new THREE.Group();
-    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,8,8),new THREE.MeshStandardMaterial({color:0xd6bd78,metalness:.4}));
-    pole.position.y=4;group.add(pole);
-    const ring=new THREE.Mesh(ringGeo,new THREE.MeshStandardMaterial({color:i===0?0x73d4bb:i===1?0xf4d275:0xe28b67,emissive:i===0?0x17483d:i===1?0x4a3710:0x4a2118,metalness:.18,roughness:.28}));
-    ring.position.y=8.2;group.add(ring);
+    const pole=new THREE.Mesh(new THREE.CylinderGeometry(.16,.2,9,8),new THREE.MeshStandardMaterial({color:0xd6bd78,metalness:.4}));
+    pole.position.y=4.5;group.add(pole);
+    const ring=new THREE.Mesh(ringGeo,new THREE.MeshStandardMaterial({color:[0x73d4bb,0xf4d275,0xe28b67,0x73d4bb,0xf4d275,0xe28b67][i],emissive:[0x17483d,0x4a3710,0x4a2118,0x17483d,0x4a3710,0x4a2118][i],metalness:.18,roughness:.28}));
+    ring.position.y=9.2;group.add(ring);
     group.position.set(e.x,terrainHeight(e.x,e.z),e.z);
     scene.add(group);e.group=group;e.seen=false;
   });
   return eventData;
 }
 const events=makeDetails();
+const mapSites=[
+  {x:0,z:0,name:'CENTRAL CITY'},
+  {x:-4200,z:2900,name:'PORT AZURE'},
+  {x:-3000,z:-3650,name:'PINE RIDGE'},
+  {x:4150,z:-1800,name:'EASTVALE'},
+  {x:3000,z:4050,name:'SOL COAST'},
+  {x:-4700,z:-650,name:'REDROCK'},
+  {x:0,z:-5000,name:'NORTH PEAKS'}
+];
 
 function vehicleModel(id,colorOverride){
   const specs=[
@@ -312,7 +375,7 @@ function updatePhysics(input,dt){
   right.set(Math.cos(yaw),0,Math.sin(yaw));
   posX+=(forward.x*speed+right.x*sideSpeed)*dt;
   posZ+=(forward.z*speed+right.z*sideSpeed)*dt;
-  posX=clamp(posX,-1740,1740);posZ=clamp(posZ,-1740,1740);
+  posX=clamp(posX,-5800,5800);posZ=clamp(posZ,-5800,5800);
   const ground=terrainHeight(posX,posZ);
   player.position.set(posX,ground+.12,posZ);
   player.rotation.y=yaw;
@@ -336,11 +399,15 @@ function updateTraffic(dt){
   }
 }
 function createTraffic(){
-  const loop=new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-620,0,-620),new THREE.Vector3(-620,0,620),
-    new THREE.Vector3(620,0,620),new THREE.Vector3(620,0,-620)
+  return new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-5200,0,-2600),new THREE.Vector3(-4300,0,-4300),
+    new THREE.Vector3(-2100,0,-5300),new THREE.Vector3(100,0,-5550),
+    new THREE.Vector3(2600,0,-5000),new THREE.Vector3(4800,0,-3300),
+    new THREE.Vector3(5550,0,-500),new THREE.Vector3(5100,0,2500),
+    new THREE.Vector3(3300,0,4700),new THREE.Vector3(500,0,5450),
+    new THREE.Vector3(-2400,0,5000),new THREE.Vector3(-4700,0,3300),
+    new THREE.Vector3(-5550,0,300)
   ],true,'centripetal');
-  return loop;
 }
 const trafficCurve=createTraffic();
 const trafficCars=[];
@@ -410,13 +477,23 @@ function updateCamera(dt){
 function updateMap(){
   const canvas=$('map'),ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
   ctx.clearRect(0,0,w,h);ctx.fillStyle='#142126';ctx.fillRect(0,0,w,h);
-  const scale=w/3600;
+  const scale=w/12000;
   ctx.save();ctx.translate(w/2,h/2);
   ctx.lineWidth=2.2;ctx.strokeStyle='#7b8983';
   for(const road of roads){
     ctx.beginPath();
     road.points.forEach((p,i)=>{const x=p.x*scale,y=p.z*scale;if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
     ctx.stroke();
+  }
+  ctx.font='bold 7px Arial';ctx.textAlign='center';
+  for(const site of mapSites){
+    const x=site.x*scale,y=site.z*scale;
+    ctx.fillStyle='#d2c19a';ctx.fillText(site.name,x,y-5);
+    ctx.fillStyle='#e6c46e';ctx.fillRect(x-2,y-2,4,4);
+  }
+  for(const event of events){
+    const x=event.x*scale,y=event.z*scale;
+    ctx.fillStyle='#70d7c0';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();
   }
   ctx.fillStyle='#e7c775';ctx.beginPath();ctx.arc(posX*scale,posZ*scale,4.5,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.beginPath();ctx.arc(posX*scale,posZ*scale,8,0,Math.PI*2);ctx.stroke();
@@ -429,12 +506,15 @@ function updateHud(){
   let gear=1;for(let i=1;i<gears.length;i++)if(Math.abs(speed)*3.6>gears[i])gear=i+1;
   $('gear').textContent=speed<-.2?'R':String(Math.min(6,gear));
   $('rpm').textContent=Math.round(950+Math.min(6500,Math.abs(speed)*82))+' RPM';
-  if(Math.abs(posX)<430&&Math.abs(posZ)<430)$('location').textContent='CENTRAL CITY';
-  else if(posZ< -750)$('location').textContent='NORTH HIGHLANDS';
-  else if(posZ>750)$('location').textContent='SOUTH COAST';
-  else if(posX< -700)$('location').textContent='WEST FOREST';
-  else if(posX>700)$('location').textContent='EAST VALLEY';
-  else $('location').textContent='COASTLINE REGION';
+  if(Math.hypot(posX,posZ)<900)$('location').textContent='CENTRAL CITY';
+  else if(posX< -3400&&posZ>1800)$('location').textContent='PORT AZURE';
+  else if(posX< -2200&&posZ< -2600)$('location').textContent='PINE RIDGE';
+  else if(posX>3000&&posZ< -700)$('location').textContent='EASTVALE';
+  else if(posX>2100&&posZ>3000)$('location').textContent='SOL COAST';
+  else if(posX< -3800)$('location').textContent='REDROCK COUNTY';
+  else if(posZ< -3500)$('location').textContent='NORTH PEAKS';
+  else if(posZ>3000)$('location').textContent='SOUTH SHORE';
+  else $('location').textContent='OPEN COUNTRY';
   if(performance.now()>toastUntil)$('toast').classList.remove('show');
   updateMap();
 }
