@@ -300,9 +300,9 @@ function updatePhysics(input,dt){
   }
   speed=clamp(desiredSpeed,-11,spec.top);
   steer=damp(steer,input.turn,11.5,dt);
-  const steeringLock=mix(.57,.145,smooth(2,54,Math.abs(speed)));
+  const steeringLock=mix(.57,.08,smooth(2,70,Math.abs(speed)));
   const steerAngle=steer*steeringLock;
-  const targetYawRate=(speed/spec.wheelbase)*Math.tan(steerAngle);
+  const targetYawRate=(speed/spec.wheelbase)*Math.tan(steerAngle)*mix(1,.62,smooth(45,95,Math.abs(speed)));
   const grip=onRoad?spec.grip:spec.grip*.42;
   yawRate=damp(yawRate,targetYawRate,input.hand?3.2:7.8,dt);
   yaw+=yawRate*dt;
