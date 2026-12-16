@@ -295,7 +295,7 @@ function updatePhysics(input,dt){
       desiredSpeed=Math.min(spec.top,desiredSpeed+engine*dt);
     }
   }else{
-    const drag=(onRoad?.28:.95)+Math.abs(desiredSpeed)*.018;
+    const drag=(onRoad ? .28 : .95)+Math.abs(desiredSpeed)*.018;
     desiredSpeed=approach(desiredSpeed,0,drag*dt);
   }
   speed=clamp(desiredSpeed,-11,spec.top);
