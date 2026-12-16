@@ -50,7 +50,7 @@ function makeTerrain(){
   geo.rotateX(-Math.PI/2);
   geo.computeVertexNormals();
   const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,roughness:1}));
-  mesh.position.y=-.4;
+  mesh.position.y=0;
   scene.add(mesh);
 
   const water=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000),new THREE.MeshStandardMaterial({color:0x397e91,roughness:.32,metalness:.12}));
@@ -68,7 +68,7 @@ const roadDefs=[
 ];
 const roads=[];
 function createRoad(points,width){
-  const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],terrainHeight(v[0],v[1])+.42,v[1])),false,'centripetal');
+  const curve=new THREE.CatmullRomCurve3(points.map(v=>new THREE.Vector3(v[0],terrainHeight(v[0],v[1])+.12,v[1])),false,'centripetal');
   const samples=280,verts=[],indices=[],center=[];
   for(let i=0;i<=samples;i++){
     const t=i/samples,p=curve.getPointAt(t),tan=curve.getTangentAt(t);
@@ -236,7 +236,7 @@ function showToast(message){
 }
 function resetCar(){
   posX=0;posZ=70;speed=sideSpeed=yawRate=steer=yaw=0;
-  player.position.set(posX,terrainHeight(posX,posZ),posZ);player.rotation.set(0,0,0);
+  player.position.set(posX,terrainHeight(posX,posZ)+.12,posZ);player.rotation.set(0,0,0);
   showToast('CAR RECOVERED · BACK ON THE ROAD');
 }
 function chooseCar(id){
@@ -247,7 +247,7 @@ function chooseCar(id){
   player.clear();
   player.add(...next.children);
   player.userData=next.userData;
-  player.position.set(posX,terrainHeight(posX,posZ),posZ);
+  player.position.set(posX,terrainHeight(posX,posZ)+.12,posZ);
   player.rotation.y=yaw;
   scene.add(player);
   $('car-name').textContent=player.userData.spec.name;
@@ -314,7 +314,7 @@ function updatePhysics(input,dt){
   posZ+=(forward.z*speed+right.z*sideSpeed)*dt;
   posX=clamp(posX,-1740,1740);posZ=clamp(posZ,-1740,1740);
   const ground=terrainHeight(posX,posZ);
-  player.position.set(posX,ground,posZ);
+  player.position.set(posX,ground+.12,posZ);
   player.rotation.y=yaw;
   const body=player.userData.body;
   body.rotation.z=damp(body.rotation.z,-steer*clamp(Math.abs(speed)*.0019,0,.075),8,dt);
@@ -331,7 +331,7 @@ function updateTraffic(dt){
     car.userData.phase=(car.userData.phase+car.userData.speed*dt/trafficCurve.getLength())%1;
     const p=trafficCurve.getPointAt(car.userData.phase);
     const t=trafficCurve.getTangentAt(car.userData.phase);
-    car.position.set(p.x,terrainHeight(p.x,p.z),p.z);
+    car.position.set(p.x,terrainHeight(p.x,p.z)+.12,p.z);
     car.rotation.y=Math.atan2(t.x,-t.z);
   }
 }
@@ -464,7 +464,7 @@ addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.45));renderer.setSize(innerWidth,innerHeight);
 });
-player.position.set(posX,terrainHeight(posX,posZ),posZ);
+player.position.set(posX,terrainHeight(posX,posZ)+.12,posZ);
 camera.position.set(-8,7,84);camera.lookAt(0,1,50);
 updateMap();
 requestAnimationFrame(animate);
