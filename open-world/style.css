@@ -32,6 +32,9 @@ button{font:inherit;cursor:pointer}
 .car-name{margin-top:13px;color:#fff;font-size:clamp(19px,2.4vw,29px);font-weight:850;letter-spacing:.04em}
 .subline{margin-top:5px;color:#bdc8bf;font-size:9px;letter-spacing:.17em}
 .subline span{padding:0 5px;color:#e6c46e}
+.challenge{position:absolute;right:29px;top:42%;width:min(255px,35vw);padding:12px 14px;border-left:2px solid #e6c46e;background:#0a1719d9;box-shadow:0 5px 24px #0005;text-shadow:none}
+.challenge b{display:block;color:#f1d58d;font-size:9px;letter-spacing:.15em}
+.challenge span{display:block;margin-top:6px;color:#e2e9e0;font-size:10px;font-weight:750;letter-spacing:.07em;font-variant-numeric:tabular-nums}
 .speed{position:absolute;right:30px;bottom:29px;min-width:180px;text-align:right;text-shadow:0 3px 16px #000}
 .speed-number{font-size:clamp(52px,8vw,88px);font-weight:250;line-height:.9;letter-spacing:-.08em;font-variant-numeric:tabular-nums}
 .speed-number small{margin-left:9px;color:#e6c46e;font-size:10px;font-weight:850;letter-spacing:.16em}
@@ -50,5 +53,5 @@ button{font:inherit;cursor:pointer}
 .touch-pedals button{width:64px;height:73px;font-size:9px;letter-spacing:.05em}
 .touch-pedals .gas{height:88px;border-color:#e6c46e;background:#5a4a24d9;color:#ffe3a1}
 .touch[hidden],.hud[hidden]{display:none!important}
-@media(pointer:coarse){.touch{display:flex}.bottom-hint{display:none}.speed{right:16px;bottom:105px}.map-wrap{left:13px;bottom:100px;width:126px;height:146px}.map-wrap #map{height:114px}.map-caption{font-size:7px}.left-info{top:18%;left:17px}.topline{top:12px;left:13px;right:13px}}
+@media(pointer:coarse){.touch{display:flex}.bottom-hint{display:none}.challenge{right:14px;top:31%;width:210px}.speed{right:16px;bottom:105px}.map-wrap{left:13px;bottom:100px;width:126px;height:146px}.map-wrap #map{height:114px}.map-caption{font-size:7px}.left-info{top:18%;left:17px}.topline{top:12px;left:13px;right:13px}}
 @media(max-width:620px){.overlay{padding:14px;background:linear-gradient(90deg,rgba(7,13,16,.86),rgba(7,13,16,.45))}.menu-panel{padding:25px 22px}.menu-details{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.lead{font-size:13px}.speed-number{font-size:58px}.map-wrap{width:110px;height:130px}.map-wrap #map{height:98px}.speed{min-width:130px}.bottom-hint{display:none}}
