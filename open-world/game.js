@@ -168,9 +168,9 @@ function makeForest(){
 function makeDetails(){
   makeCity();makeForest();
   const eventData=[
-    {x:-1120,z:0,name:'COAST SPRINT',detail:'Follow the highway and test your top speed.'},
-    {x:0,z:-1030,name:'HIGHLAND RUN',detail:'A winding route through the hills.'},
-    {x:1080,z:800,name:'DRIFT PARK',detail:'Find the corners and try a clean slide.'}
+    {x:-1120,z:0,name:'COAST SPEED ZONE',detail:'Set your highest speed on the highway.',type:'speed'},
+    {x:0,z:-1030,name:'HIGHLAND SPRINT',detail:'Cover as much distance as you can.',type:'sprint'},
+    {x:1080,z:800,name:'DRIFT PARK',detail:'Build points with smooth controlled slides.',type:'drift'}
   ];
   const ringGeo=new THREE.TorusGeometry(7,.55,8,28);
   eventData.forEach((e,i)=>{
@@ -355,11 +355,37 @@ function makeEventLocations(){
   return events.map(e=>({x:e.x,z:e.z,seen:false,name:e.name}));
 }
 const eventLocations=makeEventLocations();
-function checkEvents(){
-  for(const e of eventLocations){
-    if(!e.seen&&Math.hypot(posX-e.x,posZ-e.z)<46){
-      e.seen=true;showToast('EVENT DISCOVERED · '+e.name);
+let activeChallenge=null;
+function checkEvents(dt){
+  if(!activeChallenge){
+    for(const e of eventLocations){
+      if(!e.seen&&Math.hypot(posX-e.x,posZ-e.z)<46){
+        e.seen=true;
+        activeChallenge={event:e,time:0,best:0,score:0};
+        showToast('CHALLENGE STARTED · '+e.name);
+        break;
+      }
     }
+  }
+  if(!activeChallenge)return;
+  const c=activeChallenge;
+  c.time+=dt;
+  if(c.event.type==='speed')c.best=Math.max(c.best,Math.abs(speed)*3.6);
+  else if(c.event.type==='drift')c.score+=Math.max(0,Math.abs(sideSpeed)-1.8)*Math.abs(speed)*dt*4;
+  else c.score+=Math.max(0,speed)*dt;
+  const remaining=Math.max(0,20-c.time);
+  const progress=c.event.type==='speed'?'BEST '+Math.round(c.best)+' KM/H':
+    c.event.type==='drift'?'DRIFT SCORE '+Math.round(c.score):
+    'DISTANCE '+Math.round(c.score)+' M';
+  $('challenge').hidden=false;
+  $('challenge-title').textContent=c.event.name;
+  $('challenge-progress').textContent=progress+'  ·  '+remaining.toFixed(1)+'s';
+  if(c.time>=20){
+    const result=c.event.type==='speed'?Math.round(c.best)+' KM/H':
+      c.event.type==='drift'?Math.round(c.score)+' POINTS':Math.round(c.score)+' M';
+    showToast('CHALLENGE COMPLETE · '+result);
+    activeChallenge=null;
+    $('challenge').hidden=true;
   }
 }
 
@@ -452,7 +478,7 @@ function animate(now){
     const input=inputState();
     updatePhysics(input,dt);
     updateTraffic(dt);
-    checkEvents();
+    checkEvents(dt);
     updateHud();
   }
   updateCamera(Math.max(dt,.001));
