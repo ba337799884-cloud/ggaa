@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111a1e">
+  <title>Strada: Open Roads</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <canvas id="world" aria-label="3D open-world driving game"></canvas>
+
+  <div id="menu" class="overlay">
+    <div class="menu-panel">
+      <div class="eyebrow">AAGGTTT PRESENTS</div>
+      <h1>STRADA <span>OPEN ROADS</span></h1>
+      <p class="lead">A wide-open driving world. Pick a car, find a road, and explore at your own pace.</p>
+      <div class="menu-tags"><span>FREE ROAM</span><span>OPEN WORLD</span><span>WEB 3D</span></div>
+      <button id="start" class="primary">START DRIVING</button>
+      <div class="menu-details">
+        <div><b>W / ↑</b><small>Accelerate</small></div>
+        <div><b>S / ↓</b><small>Brake / reverse</small></div>
+        <div><b>A D / ← →</b><small>Steer</small></div>
+        <div><b>SPACE</b><small>Handbrake</small></div>
+        <div><b>C</b><small>Change camera</small></div>
+        <div><b>1 – 3</b><small>Change car</small></div>
+      </div>
+      <p class="fineprint">Original browser game with procedural scenery and cars. Inspired by open-world racing games and Strada's driving-simulation ideas; no Forza game files or assets are included.</p>
+    </div>
+  </div>
+
+  <div id="hud" class="hud" hidden>
+    <div class="topline">
+      <div class="brand"><span class="brand-mark">S</span><div>STRADA <small>OPEN ROADS</small></div></div>
+      <div class="top-actions"><span id="surface">ASPHALT</span><button id="pause" title="Pause (Esc)">Ⅱ</button></div>
+    </div>
+    <div class="left-info">
+      <div class="event-pill"><i></i><span id="location">COASTLINE REGION</span></div>
+      <div id="car-name" class="car-name">VELOCE GT</div>
+      <div class="subline">FREE ROAM <span>•</span> EXPLORE THE MAP</div>
+    </div>
+    <div class="speed">
+      <div class="speed-number"><span id="speed">0</span><small>KM/H</small></div>
+      <div class="speed-bottom"><span id="gear">1</span><span>GEAR</span><span id="rpm">IDLE</span></div>
+    </div>
+    <div class="map-wrap"><canvas id="map" width="180" height="180"></canvas><div class="map-caption">WORLD MAP</div></div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div id="touch" class="touch" hidden>
+    <div class="touch-steer"><button data-control="left">◀</button><button data-control="right">▶</button></div>
+    <div class="touch-pedals"><button data-control="brake">BRAKE</button><button data-control="throttle" class="gas">GAS</button><button data-control="hand">HANDBRAKE</button></div>
+  </div>
+
+  <div class="bottom-hint">WASD / ARROWS DRIVE <span>•</span> C CAMERA <span>•</span> R RECOVER <span>•</span> ESC PAUSE</div>
+  <script type="module" src="./game.js"></script>
+</body>
+</html>
