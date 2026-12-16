@@ -52,3 +52,8 @@ The linked walkthrough description highlights open-world exploration on foot and
 The `/open-world/` page is an original browser-based 3D free-roam driving game. It creates a procedural map with a central city, highways, forest and hill regions, coastal roads, selectable original cars, ambient traffic and discoverable event locations. It uses Three.js from a pinned CDN release and does not include Forza game code, game files, or Forza assets. The driving feel is inspired by open-world racing and by the general vehicle-simulation ideas in the MIT-licensed [Strada project](https://github.com/Leonxlnx/Strada); this is a separate implementation, not a direct port.
 
 Open the game at `/open-world/` after deploying the site. Controls: W/Up to accelerate, S/Down to brake or reverse, A/D or Left/Right to steer, Space for handbrake, C to change camera, R to recover, and 1–3 to select a car. Standard gamepads are supported.
+
+
+### Expanded world map
+
+The browser game now uses a 12,000 m × 12,000 m drivable region (144 km²) with an expanded procedural terrain mesh, nine connected road routes, a long outer ring road, five generated town districts (Port Azure, Pine Ridge, Eastvale, Sol Coast and Redrock), a central city, forest regions, northern mountain ridges, six discoverable timed challenges and traffic travelling around the outer highway. The minimap covers the full region and marks towns and event locations. World bounds, camera visibility, fog and traffic route are extended for the larger world. Terrain and scenery are generated in the browser; this is a procedural game world, not a real-world map.
