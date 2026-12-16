@@ -38,7 +38,7 @@ function terrainHeight(x,z){
   const southernLowland=5*smooth(3000,5900,z);
   const natural=14+rolling+alpine+ridge-southernLowland;
   const cityBlend=1-smooth(480,1750,distance);
-  return mix(natural,14+rolling*.08,cityBlend);
+  return Math.max(5,mix(natural,14+rolling*.08,cityBlend));
 }
 function makeTerrain(){
   const size=12000,segments=300;
